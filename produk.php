@@ -239,27 +239,29 @@ if (isset($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
             margin: 0 auto;
         }
 
-        /* Efek Gradasi / Blur di Sisi Kiri & Kanan */
+        /* Efek Gradasi / Blur di Sisi Kiri & Kanan (Aktif di Laptop & Desktop) */
         .carousel-container::before,
         .carousel-container::after {
             content: '';
             position: absolute;
             top: 0;
             bottom: 0;
-            width: 80px;
+            width: 90px;
             z-index: 5;
             pointer-events: none;
         }
         .carousel-container::before {
             left: -10px;
-            background: linear-gradient(to right, rgba(255,255,255,0.5), transparent);
-            backdrop-filter: blur(1px);
+            background: linear-gradient(to right, rgba(255,255,255,0.65), transparent);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
             border-radius: 35px 0 0 35px;
         }
         .carousel-container::after {
             right: -10px;
-            background: linear-gradient(to left, rgba(255,255,255,0.5), transparent);
-            backdrop-filter: blur(1px);
+            background: linear-gradient(to left, rgba(255,255,255,0.65), transparent);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
             border-radius: 0 35px 35px 0;
         }
 
@@ -452,7 +454,7 @@ if (isset($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
             to { opacity: 1; transform: translateY(0); }
         }
 
-        /* Responsif HP */
+        /* Responsif HP: Tidak burem (blur dimatikan) */
         @media(max-width: 900px) { 
             header { padding: 15px 5%; justify-content: space-between; } 
             .logo-container, .nav-icons { flex: unset; }
@@ -488,12 +490,22 @@ if (isset($_SESSION['keranjang']) && is_array($_SESSION['keranjang'])) {
                 background: white;
             }
             nav.active { display: flex; }
+
+            .carousel-container::before,
+            .carousel-container::after {
+                display: none;
+                content: none;
+                background: transparent;
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+            }
+
             .scroll-btn.left { left: -30px; width: 40px; height: 40px; font-size: 1.1rem; }
             .scroll-btn.right { right: -30px; width: 40px; height: 40px; font-size: 1.1rem; }
             .carousel-container { max-width: 280px; }
 
             .card {
-                opacity: 0.65;
+                opacity: 0.75;
             }
             .card.active {
                 opacity: 1;

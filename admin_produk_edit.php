@@ -69,27 +69,153 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <title>Edit Produk - Admin</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        .admin-nav { background: #333; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; color: white; }
-        .admin-nav a { color: white; text-decoration: none; margin-left: 15px; font-weight: bold; }
+        * { box-sizing: border-box; }
+        body { background: #f4f6f9; margin: 0; overflow-x: hidden; }
+
+        .admin-nav {
+            background: #2d3436;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            position: relative;
+            z-index: 100;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+        }
+        .admin-nav h2 {
+            margin: 0;
+            font-size: 1.25rem;
+            color: #fff;
+        }
+        .admin-nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .admin-nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.92rem;
+            transition: opacity 0.2s;
+        }
+        .admin-nav-links a:hover {
+            opacity: 0.8;
+        }
+
+        /* Tombol Titik Tiga (⋮) di Samping Kanan untuk HP */
+        .kebab-btn {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+            cursor: pointer;
+            padding: 0;
+        }
+        .kebab-btn span {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #ffffff;
+            display: block;
+        }
+
+        main {
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 0 20px 36px 20px;
+        }
+        main > h2 {
+            margin: 0;
+        }
+        .form-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
         .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #593539; }
-        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem; background: #fff; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; color: #593539; font-size: 0.92rem; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: #fff;
+            color: #2d3436;
+        }
+
+        @media (max-width: 768px) {
+            .admin-nav { padding: 12px 4%; }
+            .admin-nav h2 { font-size: 1.05rem; }
+            .kebab-btn { display: flex; }
+
+            .admin-nav-links {
+                display: none;
+                position: absolute;
+                top: calc(100% + 6px);
+                right: 4%;
+                width: 210px;
+                background: #2d3436;
+                border: 1px solid rgba(255, 255, 255, 0.16);
+                border-radius: 12px;
+                padding: 10px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 6px;
+                box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+                z-index: 200;
+            }
+            .admin-nav-links.active {
+                display: flex;
+            }
+            .admin-nav-links a {
+                padding: 9px 12px;
+                border-radius: 8px;
+                background: rgba(255, 255, 255, 0.06);
+                font-size: 0.88rem;
+            }
+            .admin-nav-links a:hover {
+                background: rgba(255, 255, 255, 0.14);
+                opacity: 1;
+            }
+
+            main { margin: 16px auto 32px auto; padding: 0 4%; }
+            main > h2 { font-size: 1.2rem; }
+            .form-card { padding: 18px 16px; border-radius: 10px; }
+        }
     </style>
 </head>
-<body style="background: #f4f6f9;">
+<body>
 
     <div class="admin-nav">
         <h2>halaman admin BinIce</h2>
-        <div>
+
+        <button type="button" class="kebab-btn" id="kebabBtn" aria-label="Menu Admin" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <div class="admin-nav-links" id="adminNavLinks">
             <a href="admin_dashboard.php">Dashboard</a>
             <a href="admin_produk.php">Kelola Produk</a>
         </div>
     </div>
 
-    <main style="max-width: 600px; margin: 30px auto; padding: 0 20px;">
+    <main>
         <h2>Edit Produk #<?= $p['id'] ?></h2>
         <br>
-        <div style="background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+        <div class="form-card">
             <form method="POST" enctype="multipart/form-data">
                 <div class="form-group">
                     <label>Nama Produk</label>
@@ -125,13 +251,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <textarea name="deskripsi" rows="3" required><?= htmlspecialchars($p['deskripsi']) ?></textarea>
                 </div>
 
-                <button type="submit" class="btn" style="background: #0984e3; color: white; padding: 10px; border: none; border-radius: 5px; font-weight: bold; width: 100%; cursor: pointer;">Update Produk</button>
-                <a href="admin_produk.php" class="btn" style="background: #636e72; color: white; padding: 10px; text-decoration: none; border-radius: 5px; text-align: center; margin-top: 10px; display: block;">Batal</a>
+                <button type="submit" class="btn" style="background: #0984e3; color: white; padding: 11px; border: none; border-radius: 8px; font-weight: bold; width: 100%; cursor: pointer;">Update Produk</button>
+                <a href="admin_produk.php" class="btn" style="background: #636e72; color: white; padding: 11px; text-decoration: none; border-radius: 8px; text-align: center; margin-top: 10px; display: block;">Batal</a>
             </form>
         </div>
     </main>
 
     <script>
+        const kebabBtn = document.getElementById('kebabBtn');
+        const adminNavLinks = document.getElementById('adminNavLinks');
+
+        if (kebabBtn && adminNavLinks) {
+            kebabBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const isOpen = adminNavLinks.classList.toggle('active');
+                kebabBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!adminNavLinks.contains(e.target) && !kebabBtn.contains(e.target)) {
+                    adminNavLinks.classList.remove('active');
+                    kebabBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+
         const hargaLarge = <?= $harga_large_db ?>;
         const hargaMedium = <?= $harga_medium_db ?>;
         

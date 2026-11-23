@@ -34,31 +34,165 @@ $d_products = mysqli_fetch_assoc($q_products);
     <title>Admin Dashboard - Gabin Es Krim</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        .admin-nav { background: #2d3436; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; color: white; flex-wrap: wrap; gap: 10px; }
-        .admin-nav div { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-        .admin-nav a { color: white; text-decoration: none; font-weight: bold; }
-        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
-        .stat-card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); text-align: center; border-bottom: 4px solid #ff5252; }
-        .stat-card h3 { font-size: 2rem; color: #ff5252; margin-top: 5px; }
-        .badge { padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; text-transform: uppercase; }
+        * { box-sizing: border-box; }
+        body { background: #f4f6f9; margin: 0; overflow-x: hidden; }
+
+        .admin-nav {
+            background: #2d3436;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            position: relative;
+            z-index: 100;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+        }
+        .admin-nav h2 {
+            margin: 0;
+            font-size: 1.25rem;
+            color: #fff;
+        }
+        .admin-nav-links {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .admin-nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 0.92rem;
+            transition: opacity 0.2s;
+        }
+        .admin-nav-links a:hover {
+            opacity: 0.8;
+        }
+
+        /* Tombol Titik Tiga (⋮) di Samping Kanan untuk HP */
+        .kebab-btn {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 10px;
+            cursor: pointer;
+            padding: 0;
+        }
+        .kebab-btn span {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #ffffff;
+            display: block;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 26px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            text-align: center;
+            border-bottom: 4px solid #ff5252;
+        }
+        .stat-card p { margin: 0; color: #636e72; font-size: 0.9rem; }
+        .stat-card h3 { font-size: 1.85rem; color: #ff5252; margin: 6px 0 0 0; }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .table-responsive table {
+            width: 100%;
+            min-width: 780px;
+            border-collapse: collapse;
+        }
+
+        .badge { padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.8rem; text-transform: uppercase; display: inline-block; }
         .badge-dana { background: #0080ff; color: white; }
         .badge-gopay { background: #00a5cf; color: white; }
+        .badge-qris { background: #d81b60; color: white; }
         .badge-cod { background: #2ed573; color: white; }
         .bukti-img { width: 50px; height: 50px; object-fit: cover; border-radius: 6px; cursor: pointer; transition: 0.3s; }
         .bukti-img:hover { transform: scale(2.2); }
-        .btn-bill-admin { display: inline-block; background: #0984e3; color: white; padding: 5px 10px; border-radius: 5px; font-size: 0.85rem; text-decoration: none; font-weight: bold; margin-bottom: 5px; }
+        .btn-bill-admin { display: inline-block; background: #0984e3; color: white; padding: 5px 10px; border-radius: 5px; font-size: 0.85rem; text-decoration: none; font-weight: bold; margin-bottom: 6px; }
         .btn-bill-admin:hover { background: #74b9ff; }
+
+        @media (max-width: 768px) {
+            .admin-nav { padding: 12px 4%; }
+            .admin-nav h2 { font-size: 1.05rem; }
+            .kebab-btn { display: flex; }
+
+            .admin-nav-links {
+                display: none;
+                position: absolute;
+                top: calc(100% + 6px);
+                right: 4%;
+                width: 210px;
+                background: #2d3436;
+                border: 1px solid rgba(255, 255, 255, 0.16);
+                border-radius: 12px;
+                padding: 10px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 6px;
+                box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+                z-index: 200;
+            }
+            .admin-nav-links.active {
+                display: flex;
+            }
+            .admin-nav-links a {
+                padding: 9px 12px;
+                border-radius: 8px;
+                background: rgba(255, 255, 255, 0.06);
+                font-size: 0.88rem;
+            }
+            .admin-nav-links a:hover {
+                background: rgba(255, 255, 255, 0.14);
+                opacity: 1;
+            }
+
+            main { padding: 16px 4% 32px 4%; }
+            main > h2 { font-size: 1.2rem; }
+            .stat-grid { grid-template-columns: 1fr; gap: 12px; margin-bottom: 20px; }
+            .stat-card { padding: 15px; }
+            .stat-card h3 { font-size: 1.5rem; }
+        }
     </style>
 </head>
-<body style="background: #f4f6f9;">
+<body>
 
     <div class="admin-nav">
         <h2>halaman admin binice</h2>
-        <div>
+
+        <button type="button" class="kebab-btn" id="kebabBtn" aria-label="Menu Admin" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <div class="admin-nav-links" id="adminNavLinks">
             <a href="admin_dashboard.php">Dashboard</a>
             <a href="admin_produk.php">Kelola Produk</a>
             <a href="home.php" target="_blank">Lihat Website ↗</a>
-            <a href="logout.php" style="background: #ff5252; padding: 6px 12px; border-radius: 6px;">Logout</a>
+            <a href="logout.php" style="background: #ff5252; padding: 6px 12px; border-radius: 6px; text-align: center;">Logout</a>
         </div>
     </div>
 
@@ -85,7 +219,7 @@ $d_products = mysqli_fetch_assoc($q_products);
         <br>
         <!-- Pembungkus agar tabel rapi di HP -->
         <div class="table-responsive">
-            <table style="width: 100%; background: white; border-collapse: collapse; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+            <table>
                 <thead>
                     <tr style="background: #f1f2f6; text-align: left;">
                         <th style="padding: 12px;">ID</th>
@@ -117,9 +251,9 @@ $d_products = mysqli_fetch_assoc($q_products);
                             <td style="padding: 12px;"><small><?= htmlspecialchars($o['alamat']) ?></small></td>
                             <td style="padding: 12px;"><pre style="font-family: inherit; font-size: 0.85rem; margin: 0;"><?= htmlspecialchars($o['rincian_pesanan']) ?></pre></td>
                             <td style="padding: 12px;">
-                                <?php 
+                                <?php
                                 $m = strtolower($o['metode_pembayaran']);
-                                $badgeClass = $m == 'dana' ? 'badge-dana' : ($m == 'gopay' ? 'badge-gopay' : 'badge-cod');
+                                $badgeClass = $m == 'dana' ? 'badge-dana' : ($m == 'gopay' ? 'badge-gopay' : ($m == 'qris' ? 'badge-qris' : 'badge-cod'));
                                 ?>
                                 <span class="badge <?= $badgeClass ?>"><?= htmlspecialchars($o['metode_pembayaran']) ?></span>
                                 <?php if(!empty($o['bukti_pembayaran'])): ?>
@@ -142,6 +276,26 @@ $d_products = mysqli_fetch_assoc($q_products);
             </table>
         </div>
     </main>
+
+    <script>
+        const kebabBtn = document.getElementById('kebabBtn');
+        const adminNavLinks = document.getElementById('adminNavLinks');
+
+        if (kebabBtn && adminNavLinks) {
+            kebabBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const isOpen = adminNavLinks.classList.toggle('active');
+                kebabBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!adminNavLinks.contains(e.target) && !kebabBtn.contains(e.target)) {
+                    adminNavLinks.classList.remove('active');
+                    kebabBtn.setAttribute('aria-expanded', 'false');
+                }
+            });
+        }
+    </script>
 
 </body>
 </html>
